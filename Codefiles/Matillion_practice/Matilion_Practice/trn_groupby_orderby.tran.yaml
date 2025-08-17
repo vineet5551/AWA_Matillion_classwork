@@ -1,0 +1,159 @@
+type: "transformation"
+version: "1.0"
+pipeline:
+  metadata:
+    description: "Groupby & Orderby in matllion"
+  components:
+    sales_data_table:
+      type: "table-input"
+      parameters:
+        componentName: "sales_data_table"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "SALES_DATA"
+        columnNames:
+        - "TRANSACTION_ID"
+        - "TRANSACTION_DATE"
+        - "PRODUCT_CATEGORY"
+        - "CUSTOMER_ID"
+        - "PRODUCT_ID"
+        - "REGION"
+        - "SALES_AMOUNT"
+        - "UNITS_SOLD"
+        timeOffset: ""
+    Aggregation:
+      type: "aggregate"
+      sources:
+      - "sales_data_table"
+      parameters:
+        componentName: "Aggregation"
+        groupings:
+        - "CUSTOMER_ID"
+        aggregations:
+        - - "SALES_AMOUNT"
+          - "Sum"
+        - - "UNITS_SOLD"
+          - "Sum"
+        - - "TRANSACTION_ID"
+          - "Count"
+        groupingType: "Group By"
+    Rename 0:
+      type: "rename"
+      sources:
+      - "Aggregation"
+      parameters:
+        componentName: "Rename 0"
+        columnMapping:
+        - - "CUSTOMER_ID"
+          - "CUSTOMER_ID"
+        - - "sum_SALES_AMOUNT"
+          - "TOT_SALES"
+        - - "sum_UNITS_SOLD"
+          - "TOT_UNIT_SOLD"
+        - - "count_TRANSACTION_ID"
+          - "TOT_TXNS"
+        includeInputColumns: "No"
+    SALES_KPI_COPY:
+      type: "table-output"
+      sources:
+      - "Rename 0"
+      parameters:
+        componentName: "SALES_KPI_COPY"
+        warehouse: "[Environment Default]"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "SALES_KPI_COPY"
+        fixDataTypeMismatches: "No"
+        columnMapping:
+        - - "CUSTOMER_ID"
+          - "CUSTOMER_ID"
+        - - "TOT_SALES"
+          - "TOT_SALES"
+        - - "TOT_UNIT_SOLD"
+          - "TOT_UNIT_SOLD"
+        - - "TOT_TXNS"
+          - "TOT_TXNS"
+        orderBy:
+        - - "CUSTOMER_ID"
+          - "Ascending"
+        outputMode: "Truncate"
+    Filter:
+      type: "filter"
+      sources:
+      - "Rename 0"
+      parameters:
+        componentName: "Filter"
+        filterConditions:
+        - - "TOT_TXNS"
+          - "Is"
+          - "Greater than"
+          - "5"
+        combineCondition: "AND"
+    Map Values 0:
+      type: "map-values"
+      sources:
+      - "Rename 0"
+      parameters:
+        componentName: "Map Values 0"
+        valueMap:
+        - - "TOT_TXNS"
+          - "Is"
+          - "Less than"
+          - "5"
+          - "less than 5"
+        - - "TOT_TXNS"
+          - "Is"
+          - "Greater than or equal to"
+          - "5"
+          - "more than 5"
+        columnName: "txn_bucket"
+        other: "invalid"
+    Calculator 0:
+      type: "calculator"
+      sources:
+      - "Rename 0"
+      parameters:
+        componentName: "Calculator 0"
+        includeInputColumns: "No"
+        calculations:
+        - - "IFNULL(\"CUSTOMER_ID\",'9999')"
+          - "CUSTOMERID"
+        - - "ROUND(\"TOT_UNIT_SOLD\"/\"TOT_TXNS\",0)"
+          - "UPT"
+design:
+  components:
+    sales_data_table:
+      position:
+        x: 384
+        "y": 224
+      tempMetlId: 1987
+    Aggregation:
+      position:
+        x: 528
+        "y": 224
+      tempMetlId: 1988
+    Rename 0:
+      position:
+        x: 624
+        "y": 224
+      tempMetlId: 1989
+    SALES_KPI_COPY:
+      position:
+        x: 720
+        "y": 224
+      tempMetlId: 1990
+    Filter:
+      position:
+        x: 624
+        "y": 320
+      tempMetlId: 1991
+    Map Values 0:
+      position:
+        x: 704
+        "y": 320
+      tempMetlId: 1992
+    Calculator 0:
+      position:
+        x: 536
+        "y": 336
+      tempMetlId: 1993

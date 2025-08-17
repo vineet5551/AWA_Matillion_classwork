@@ -1,0 +1,171 @@
+type: "transformation"
+version: "1.0"
+pipeline:
+  components:
+    AWS-API_RANGE_TBL:
+      type: "table-input"
+      parameters:
+        componentName: "AWS-API_RANGE_TBL"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "AWS-API_RANGE_TBL"
+        columnNames:
+        - "Data Value"
+        timeOffset: ""
+    Extract aws ip range:
+      type: "extract-nested-data-sf"
+      sources:
+      - "AWS-API_RANGE_TBL"
+      parameters:
+        componentName: "Extract aws ip range"
+        includeInputColumns: "No"
+        columns:
+        - name: "createDate"
+          datatype: "VARCHAR"
+          size: "0"
+          decimalPlaces: "0"
+          columnName: "Data Value"
+          aliasName: "createDate"
+          isArray: "false"
+          include: "true"
+        - name: "ipv6_prefixes"
+          datatype: "VARIANT"
+          size: "0"
+          decimalPlaces: "0"
+          columnName: "Data Value"
+          aliasName: "ipv6_prefixes"
+          isArray: "true"
+          include: "false"
+          childElements:
+          - name: "ipv6_prefixes-element"
+            datatype: "VARIANT"
+            size: "0"
+            decimalPlaces: "0"
+            columnName: "Data Value"
+            aliasName: "ipv6_prefixes-element"
+            isArray: "false"
+            include: "false"
+            childElements:
+            - name: "ipv6_prefix"
+              datatype: "VARCHAR"
+              size: "0"
+              decimalPlaces: "0"
+              columnName: "Data Value"
+              aliasName: "ipv6_prefix"
+              isArray: "false"
+              include: "true"
+            - name: "network_border_group"
+              datatype: "VARCHAR"
+              size: "0"
+              decimalPlaces: "0"
+              columnName: "Data Value"
+              aliasName: "ipv6_prefixes-element_network_border_group"
+              isArray: "false"
+              include: "true"
+            - name: "service"
+              datatype: "VARCHAR"
+              size: "0"
+              decimalPlaces: "0"
+              columnName: "Data Value"
+              aliasName: "ipv6_prefixes-element_service"
+              isArray: "false"
+              include: "true"
+            - name: "region"
+              datatype: "VARCHAR"
+              size: "0"
+              decimalPlaces: "0"
+              columnName: "Data Value"
+              aliasName: "ipv6_prefixes-element_region"
+              isArray: "false"
+              include: "true"
+        - name: "prefixes"
+          datatype: "VARIANT"
+          size: "0"
+          decimalPlaces: "0"
+          columnName: "Data Value"
+          aliasName: "prefixes"
+          isArray: "true"
+          include: "false"
+          childElements:
+          - name: "prefixes-element"
+            datatype: "VARIANT"
+            size: "0"
+            decimalPlaces: "0"
+            columnName: "Data Value"
+            aliasName: "prefixes-element"
+            isArray: "false"
+            include: "false"
+            childElements:
+            - name: "ip_prefix"
+              datatype: "VARCHAR"
+              size: "0"
+              decimalPlaces: "0"
+              columnName: "Data Value"
+              aliasName: "ip_prefix"
+              isArray: "false"
+              include: "true"
+            - name: "network_border_group"
+              datatype: "VARCHAR"
+              size: "0"
+              decimalPlaces: "0"
+              columnName: "Data Value"
+              aliasName: "prefixes-element_network_border_group"
+              isArray: "false"
+              include: "true"
+            - name: "region"
+              datatype: "VARCHAR"
+              size: "0"
+              decimalPlaces: "0"
+              columnName: "Data Value"
+              aliasName: "prefixes-element_region"
+              isArray: "false"
+              include: "true"
+            - name: "service"
+              datatype: "VARCHAR"
+              size: "0"
+              decimalPlaces: "0"
+              columnName: "Data Value"
+              aliasName: "prefixes-element_service"
+              isArray: "false"
+              include: "true"
+        - name: "syncToken"
+          datatype: "VARCHAR"
+          size: "0"
+          decimalPlaces: "0"
+          columnName: "Data Value"
+          aliasName: "syncToken"
+          isArray: "false"
+          include: "true"
+        outerJoin: "False"
+        inputAlias: "i"
+        arrayPrefix: "f"
+        castingMethod: "Fail on invalid data"
+        caseColumnAliasNames: "No"
+    AWS_IP_RANGE_CLEANED:
+      type: "rewrite-table"
+      sources:
+      - "Extract aws ip range"
+      parameters:
+        componentName: "AWS_IP_RANGE_CLEANED"
+        warehouse: "[Environment Default]"
+        database: "[Environment Default]"
+        schema: "[Environment Default]"
+        targetTable: "AWS_IP_RANGE_CLEANED"
+        orderBy:
+design:
+  components:
+    AWS-API_RANGE_TBL:
+      position:
+        x: -256
+        "y": 176
+      tempMetlId: 2691
+    Extract aws ip range:
+      position:
+        x: -128
+        "y": 176
+      tempMetlId: 2771
+    AWS_IP_RANGE_CLEANED:
+      position:
+        x: -5
+        "y": 174
+      tempMetlId: 2841

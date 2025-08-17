@@ -1,0 +1,161 @@
+type: "transformation"
+version: "1.0"
+pipeline:
+  components:
+    airports_origin:
+      type: "table-input"
+      parameters:
+        componentName: "airports_origin"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: " airports_postgres"
+        columnNames:
+        - "iata"
+        - "airport"
+        - "city"
+        - "state"
+        - "country"
+        - "lat"
+        - "long"
+        timeOffset: ""
+    Flight:
+      type: "table-input"
+      parameters:
+        componentName: "Flight"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "Flight_sample"
+        columnNames:
+        - "Year"
+        - "Month"
+        - "DayofMonth"
+        - "DayOfWeek"
+        - "DepTime"
+        - "CRSDepTime"
+        - "ArrTime"
+        - "CRSArrTime"
+        - "UniqueCarrier"
+        - "FlightNum"
+        - "TailNum"
+        - "ActualElapsedTime"
+        - "CRSElapsedTime"
+        - "AirTime"
+        - "ArrDelay"
+        - "DepDelay"
+        - "Origin"
+        - "Dest"
+        - "Distance"
+        - "TaxiIn"
+        - "TaxiOut"
+        - "Cancelled"
+        - "CancellationCode"
+        - "Diverted"
+        - "CarrierDelay"
+        - "WeatherDelay"
+        - "NASDelay"
+        - "SecurityDelay"
+        - "LateAircraftDelay"
+        timeOffset: ""
+    airports_destination:
+      type: "table-input"
+      parameters:
+        componentName: "airports_destination"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: " airports_postgres"
+        columnNames:
+        - "iata"
+        - "airport"
+        - "city"
+        - "state"
+        - "country"
+        - "lat"
+        - "long"
+        timeOffset: ""
+    Join 0:
+      type: "join"
+      sources:
+      - "airports_destination"
+      - "Flight"
+      - "airports_origin"
+      parameters:
+        componentName: "Join 0"
+        mainTable: "Flight"
+        mainTableAlias: "Flight"
+        joins:
+        - - "airports_origin"
+          - "origin"
+          - "Inner"
+        - - "airports_destination"
+          - "Dest"
+          - "Inner"
+        joinExpressions:
+        - - "\"Flight\".\"Origin\" = \"origin\".\"iata\""
+          - "Flight_Inner_origin"
+        - - "\"Flight\".\"Dest\" = \"Dest\".\"iata\""
+          - "Flight_Inner_Dest"
+        columnMappings:
+        - - "origin.city"
+          - "OriginCity"
+        - - "Dest.city"
+          - "DestCity"
+        - - "Flight.FlightNum"
+          - "FlightNumber"
+    Aggregate 0:
+      type: "aggregate"
+      sources:
+      - "Join 0"
+      parameters:
+        componentName: "Aggregate 0"
+        groupings:
+        - "OriginCity"
+        - "DestCity"
+        aggregations:
+        - - "FlightNumber"
+          - "Count"
+        groupingType: "Group By"
+    Rewrite Table 0:
+      type: "rewrite-table"
+      sources:
+      - "Aggregate 0"
+      parameters:
+        componentName: "Rewrite Table 0"
+        warehouse: "COMPUTE_WH"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "Route_Count"
+        orderBy:
+        - - "count_FlightNumber"
+          - "Descending"
+design:
+  components:
+    airports_origin:
+      position:
+        x: 212
+        "y": 239
+      tempMetlId: 2126
+    Flight:
+      position:
+        x: 205
+        "y": 129
+      tempMetlId: 2127
+    airports_destination:
+      position:
+        x: 212
+        "y": 355
+      tempMetlId: 2128
+    Join 0:
+      position:
+        x: 413
+        "y": 245
+      tempMetlId: 2129
+    Aggregate 0:
+      position:
+        x: 580
+        "y": 245
+      tempMetlId: 2130
+    Rewrite Table 0:
+      position:
+        x: 718
+        "y": 246
+      tempMetlId: 2131

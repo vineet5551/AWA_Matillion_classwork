@@ -1,0 +1,126 @@
+type: "transformation"
+version: "1.0"
+pipeline:
+  components:
+    TRANXCANTION_RETAIL_RAW:
+      type: "table-input"
+      parameters:
+        componentName: "TRANXCANTION_RETAIL_RAW"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "TRANSACTION_RETAIL_RAW"
+        columnNames:
+        - "HOUSEHOLD_KEY"
+        - "BASKET_ID"
+        - "DAY"
+        - "PRODUCT_ID"
+        - "QUANTITY"
+        - "SALES_VALUE"
+        - "STORE_ID"
+        - "RETAIL_DISC"
+        - "TRANS_TIME"
+        - "WEEK_NO"
+        - "COUPON_DISC"
+        - "COUPON_MATCH_DISC"
+        timeOffset: ""
+    Filter HOUSEHOLD KEY:
+      type: "filter"
+      sources:
+      - "TRANXCANTION_RETAIL_RAW"
+      parameters:
+        componentName: "Filter HOUSEHOLD KEY"
+        filterConditions:
+        - - "HOUSEHOLD_KEY"
+          - "Is"
+          - "Equal to"
+          - "1060"
+        combineCondition: "AND"
+    NEW_TABEL_REWRITE_1060:
+      type: "rewrite-table"
+      parameters:
+        componentName: "NEW_TABEL_REWRITE_1060"
+        warehouse: "COMPUTE_WH"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "rewrite_new_table_1060"
+        orderBy:
+    Distinct 0:
+      type: "distinct"
+      parameters:
+        componentName: "Distinct 0"
+        columns:
+        - "HOUSEHOLD_KEY"
+        - "BASKET_ID"
+        - "DAY"
+        - "PRODUCT_ID"
+        - "QUANTITY"
+        - "SALES_VALUE"
+        - "STORE_ID"
+        - "RETAIL_DISC"
+        - "TRANS_TIME"
+        - "WEEK_NO"
+        - "COUPON_DISC"
+        - "COUPON_MATCH_DISC"
+    tranx_new_table:
+      type: "table-output"
+      parameters:
+        componentName: "tranx_new_table"
+        warehouse: "COMPUTE_WH"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "TRANSACTION_RETAIL_RAW"
+        fixDataTypeMismatches: "No"
+        columnMapping:
+        - - "HOUSEHOLD_KEY"
+          - "HOUSEHOLD_KEY"
+        - - "BASKET_ID"
+          - "BASKET_ID"
+        - - "DAY"
+          - "DAY"
+        - - "PRODUCT_ID"
+          - "PRODUCT_ID"
+        - - "QUANTITY"
+          - "QUANTITY"
+        - - "SALES_VALUE"
+          - "SALES_VALUE"
+        - - "STORE_ID"
+          - "STORE_ID"
+        - - "RETAIL_DISC"
+          - "RETAIL_DISC"
+        - - "TRANS_TIME"
+          - "TRANS_TIME"
+        - - "WEEK_NO"
+          - "WEEK_NO"
+        - - "COUPON_DISC"
+          - "COUPON_DISC"
+        - - "COUPON_MATCH_DISC"
+          - "COUPON_MATCH_DISC"
+        orderBy:
+        outputMode: "Append"
+design:
+  components:
+    TRANXCANTION_RETAIL_RAW:
+      position:
+        x: -224
+        "y": 128
+      tempMetlId: 2006
+    Filter HOUSEHOLD KEY:
+      position:
+        x: -96
+        "y": 128
+      tempMetlId: 2007
+    NEW_TABEL_REWRITE_1060:
+      position:
+        x: 432
+        "y": 64
+      tempMetlId: 2008
+    Distinct 0:
+      position:
+        x: 544
+        "y": 64
+      tempMetlId: 2009
+    tranx_new_table:
+      position:
+        x: 656
+        "y": 64
+      tempMetlId: 2010

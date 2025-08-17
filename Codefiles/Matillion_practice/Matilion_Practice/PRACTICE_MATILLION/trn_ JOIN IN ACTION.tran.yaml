@@ -1,0 +1,136 @@
+type: "transformation"
+version: "1.0"
+pipeline:
+  components:
+    CUSTOMERNEW:
+      type: "table-input"
+      parameters:
+        componentName: "CUSTOMERNEW"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "CUSTOMERNEW"
+        columnNames:
+        - "C_CUSTKEY"
+        - "C_NAME"
+        - "C_ADDRESS"
+        - "C_NATIONKEY"
+        - "C_PHONE"
+        - "C_ACCTBAL"
+        - "C_MKTSEGMENT"
+        - "C_COMMENT"
+        timeOffset: ""
+    ORDERNEW:
+      type: "table-input"
+      parameters:
+        componentName: "ORDERNEW"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "ORDERNEW"
+        columnNames:
+        - "O_ORDERKEY"
+        - "O_CUSTKEY"
+        - "O_ORDERSTATUS"
+        - "O_TOTALPRICE"
+        - "O_ORDERDATE"
+        - "O_ORDERPRIORITY"
+        - "O_CLERK"
+        - "O_SHIPPRIORITY"
+        - "O_COMMENT"
+        timeOffset: ""
+    JOINING_CUST_ORDR_TABLE:
+      type: "join"
+      sources:
+      - "ORDERNEW"
+      - "CUSTOMERNEW"
+      parameters:
+        componentName: "JOINING_CUST_ORDR_TABLE"
+        mainTable: "CUSTOMERNEW"
+        mainTableAlias: "CUST"
+        joins:
+        - - "ORDERNEW"
+          - "ORDR"
+          - "Inner"
+        joinExpressions:
+        - - "\"CUST\".\"C_CUSTKEY\" = \"ORDR\".\"O_CUSTKEY\""
+          - "CUST_Inner_ORDR"
+        columnMappings:
+        - - "CUST.C_CUSTKEY"
+          - "C_CUSTKEY"
+        - - "CUST.C_NAME"
+          - "C_NAME"
+        - - "CUST.C_ADDRESS"
+          - "C_ADDRESS"
+        - - "CUST.C_NATIONKEY"
+          - "C_NATIONKEY"
+        - - "CUST.C_PHONE"
+          - "C_PHONE"
+        - - "CUST.C_ACCTBAL"
+          - "C_ACCTBAL"
+        - - "CUST.C_MKTSEGMENT"
+          - "C_MKTSEGMENT"
+        - - "CUST.C_COMMENT"
+          - "C_COMMENT"
+        - - "ORDR.O_ORDERKEY"
+          - "O_ORDERKEY"
+        - - "ORDR.O_CUSTKEY"
+          - "O_CUSTKEY"
+        - - "ORDR.O_ORDERSTATUS"
+          - "O_ORDERSTATUS"
+        - - "ORDR.O_TOTALPRICE"
+          - "O_TOTALPRICE"
+        - - "ORDR.O_ORDERDATE"
+          - "O_ORDERDATE"
+        - - "ORDR.O_ORDERPRIORITY"
+          - "O_ORDERPRIORITY"
+        - - "ORDR.O_CLERK"
+          - "O_CLERK"
+        - - "ORDR.O_SHIPPRIORITY"
+          - "O_SHIPPRIORITY"
+        - - "ORDR.O_COMMENT"
+          - "O_COMMENT"
+    MASTERTABLE:
+      type: "table-output"
+      sources:
+      - "JOINING_CUST_ORDR_TABLE"
+      parameters:
+        componentName: "MASTERTABLE"
+        warehouse: "COMPUTE_WH"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "MASTERTABLE"
+        fixDataTypeMismatches: "No"
+        columnMapping:
+        - - "C_CUSTKEY"
+          - "CUSTOMER_KEY"
+        - - "C_NAME"
+          - "CUSTOMER_NAME"
+        - - "C_ADDRESS"
+          - "CUSTOMER_ADDRESS"
+        - - "O_ORDERKEY"
+          - "ORDER_KEY"
+        - - "O_ORDERSTATUS"
+          - "ORDER_STATUS"
+        orderBy:
+        outputMode: "Append"
+design:
+  components:
+    CUSTOMERNEW:
+      position:
+        x: 288
+        "y": 128
+      tempMetlId: 2013
+    ORDERNEW:
+      position:
+        x: 288
+        "y": 240
+      tempMetlId: 2014
+    JOINING_CUST_ORDR_TABLE:
+      position:
+        x: 496
+        "y": 128
+      tempMetlId: 2015
+    MASTERTABLE:
+      position:
+        x: 637
+        "y": 133
+      tempMetlId: 2016

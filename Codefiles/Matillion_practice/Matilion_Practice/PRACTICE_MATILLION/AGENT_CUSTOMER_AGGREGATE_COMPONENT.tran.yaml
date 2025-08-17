@@ -1,0 +1,86 @@
+type: "transformation"
+version: "1.0"
+pipeline:
+  components:
+    CUSTOMER_TABLE:
+      type: "table-input"
+      parameters:
+        componentName: "CUSTOMER_TABLE"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "CUSTOMER"
+        columnNames:
+        - "CUST_CODE"
+        - "CUST_NAME"
+        - "CUST_CITY"
+        - "WORKING_AREA"
+        - "CUST_COUNTRY"
+        - "GRADE"
+        - "OPENING_AMT"
+        - "RECEIVE_AMT"
+        - "PAYMENT_AMT"
+        - "OUTSTANDING_AMT"
+        - "PHONE_NO"
+        - "AGENT_CODE"
+        timeOffset: ""
+    Aggregate:
+      type: "aggregate"
+      sources:
+      - "CUSTOMER_TABLE"
+      parameters:
+        componentName: "Aggregate"
+        groupings:
+        - "CUST_COUNTRY"
+        aggregations:
+        - - "CUST_CODE"
+          - "Count Distinct"
+        - - "AGENT_CODE"
+          - "Count Distinct"
+        groupingType: "Group By"
+    Rename:
+      type: "rename"
+      sources:
+      - "Aggregate"
+      parameters:
+        componentName: "Rename"
+        columnMapping:
+        - - "count_distinct_CUST_CODE"
+          - "TOTAL_CUST"
+        - - "count_distinct_AGENT_CODE"
+          - "TOTAL_AGENT"
+        includeInputColumns: "Yes"
+    Rewrite Table:
+      type: "rewrite-table"
+      sources:
+      - "Rename"
+      parameters:
+        componentName: "Rewrite Table"
+        warehouse: "COMPUTE_WH"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "CUST_GROUPING"
+        orderBy:
+        - - "TOTAL_CUST"
+          - "Descending"
+design:
+  components:
+    CUSTOMER_TABLE:
+      position:
+        x: 211
+        "y": 258
+      tempMetlId: 2053
+    Aggregate:
+      position:
+        x: 340
+        "y": 258
+      tempMetlId: 2054
+    Rename:
+      position:
+        x: 443
+        "y": 258
+      tempMetlId: 2055
+    Rewrite Table:
+      position:
+        x: 577
+        "y": 249
+      tempMetlId: 2056

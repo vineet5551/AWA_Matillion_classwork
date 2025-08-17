@@ -1,0 +1,125 @@
+type: "orchestration"
+version: "1.0"
+pipeline:
+  components:
+    Start 0:
+      type: "start"
+      transitions:
+        unconditional:
+        - "API Extract ip range"
+        - "API Query IP RANGE"
+      skipped: false
+      parameters:
+        componentName: "Start 0"
+    API Extract ip range:
+      type: "unknown-orchestration"
+      skipped: false
+      parameters:
+        "1": "API Extract ip range"
+        "2": "aws-ip-ranges"
+        "3": "Production"
+        "4": "default"
+        "5": "ip ranges"
+        "6":
+        "7": ""
+        "8": ""
+        "9": ""
+        "10": ""
+        "11": "1"
+        "12":
+        "13":
+        "14":
+        "15": ""
+        "16": ""
+        "17": ""
+        "18": ""
+        "22": "aws-ip-ranges"
+        "113": "s3://matillion-master-class-vm/DEV/"
+        "114": "COMPUTE_WH"
+        "115": "MATILLION_DATABASE"
+        "116": "MATILLION_SCHEMA"
+        "117": "AWS-API_RANGE_TBL"
+        "118": ""
+    API Query IP RANGE:
+      type: "unknown-orchestration"
+      skipped: false
+      parameters:
+        "1": "API Query IP RANGE"
+        "2": "Basic"
+        "6": "IP-address-ranges"
+        "7":
+        - "ip_prefix"
+        - "network_border_group"
+        - "region"
+        - "service"
+        "8":
+        "9": "And"
+        "10": "SELECT ..."
+        "11": "100"
+        "12":
+        "13": "[Environment Default]"
+        "14": "[Environment Default]"
+        "15": "AWS-IP_RANGE_QUERY_TBL"
+        "16": "[Environment Default]"
+        "17": "matillion-master-class-vm"
+        "18":
+        "20": ""
+        "100": "AWS VPC IP Address Ranges"
+        "499": "Other"
+        "500": ""
+        "501": ""
+        "502": ""
+        "503": ""
+        "504": ""
+        "505": ""
+        "506": "Request Header"
+        "1001":
+        "1013": "Off"
+        "1014": "3"
+        "1992": "[Environment Default]"
+        "1993": "False"
+        "1994": ""
+        "1995": "[Environment Default]"
+        "1996": "[Environment Default]"
+        "1997": ""
+        "1998": "[Environment Default]"
+        "1999": "[Environment Default]"
+        "2000": "Standard"
+        "40000": "None"
+        "40001": ""
+        "40501":
+        "40502":
+        - "On"
+        - "Off"
+        - "On"
+        - "On"
+        - "Gzip"
+        "63319": "Credentials"
+        "63320": ""
+        "63321": ""
+        "63322": ""
+        "84533": ""
+        "88340":
+        "88341": "Existing Amazon S3 Location"
+        "88342": "Credentials"
+        "88343": ""
+        "88344": "False"
+        "88345": "[Custom]"
+        "98776": ""
+design:
+  components:
+    Start 0:
+      position:
+        x: -480
+        "y": -16
+      tempMetlId: 2565
+    API Extract ip range:
+      position:
+        x: -288
+        "y": -103
+      tempMetlId: 2571
+    API Query IP RANGE:
+      position:
+        x: -266
+        "y": 29
+      tempMetlId: 2573

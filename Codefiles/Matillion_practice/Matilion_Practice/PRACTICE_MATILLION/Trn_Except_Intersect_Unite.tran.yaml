@@ -1,0 +1,254 @@
+type: "transformation"
+version: "1.0"
+pipeline:
+  components:
+    BOOK 1:
+      type: "table-input"
+      parameters:
+        componentName: "BOOK 1"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "BOOKS1"
+        columnNames:
+        - "ID"
+        - "NAME"
+        - "CATEGORY"
+        - "PRICE"
+        timeOffset: ""
+    BOOK2:
+      type: "table-input"
+      parameters:
+        componentName: "BOOK2"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "BOOKS2"
+        columnNames:
+        - "ID"
+        - "NAME"
+        - "CATEGORY"
+        - "PRICE"
+        timeOffset: ""
+    Except:
+      type: "except"
+      sources:
+      - "BOOK 1"
+      - "BOOK2"
+      parameters:
+        componentName: "Except"
+        castTypes: "Yes"
+        primaryTable: "BOOK 1"
+    BOOK_COMBINED_EXCEPT:
+      type: "table-output"
+      sources:
+      - "Except"
+      parameters:
+        componentName: "BOOK_COMBINED_EXCEPT"
+        warehouse: "COMPUTE_WH"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "BOOK_COMBINED"
+        fixDataTypeMismatches: "No"
+        columnMapping:
+        - - "ID"
+          - "ID"
+        - - "NAME"
+          - "NAME"
+        - - "CATEGORY"
+          - "CATEGORY"
+        - - "PRICE"
+          - "PRICE"
+        orderBy:
+        - - "ID"
+          - "Ascending"
+        outputMode: "Truncate"
+    Copy of BOOK 1:
+      type: "table-input"
+      parameters:
+        componentName: "Copy of BOOK 1"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "BOOKS1"
+        columnNames:
+        - "ID"
+        - "NAME"
+        - "CATEGORY"
+        - "PRICE"
+        timeOffset: ""
+    Copy of BOOK2:
+      type: "table-input"
+      parameters:
+        componentName: "Copy of BOOK2"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "BOOKS2"
+        columnNames:
+        - "ID"
+        - "NAME"
+        - "CATEGORY"
+        - "PRICE"
+        timeOffset: ""
+    Intersect:
+      type: "intersect"
+      sources:
+      - "Copy of BOOK 1"
+      - "Copy of BOOK2"
+      parameters:
+        componentName: "Intersect"
+        castTypes: "Yes"
+    BOOK1_BOOK2_INTERSECT:
+      type: "rewrite-table"
+      sources:
+      - "Intersect"
+      parameters:
+        componentName: "BOOK1_BOOK2_INTERSECT"
+        warehouse: "COMPUTE_WH"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "BOOK1_BOOK2_INTERSECT"
+        orderBy:
+        - - "ID"
+          - "Descending"
+    Copy of BOOK 1 (1):
+      type: "table-input"
+      parameters:
+        componentName: "Copy of BOOK 1 (1)"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "BOOKS1"
+        columnNames:
+        - "ID"
+        - "NAME"
+        - "CATEGORY"
+        - "PRICE"
+        timeOffset: ""
+    Copy of BOOK2 (1):
+      type: "table-input"
+      parameters:
+        componentName: "Copy of BOOK2 (1)"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "BOOKS2"
+        columnNames:
+        - "ID"
+        - "NAME"
+        - "CATEGORY"
+        - "PRICE"
+        timeOffset: ""
+    Unite:
+      type: "unite"
+      sources:
+      - "Copy of BOOK 1 (1)"
+      - "Copy of BOOK2 (1)"
+      parameters:
+        componentName: "Unite"
+        method: "All Columns"
+        castTypes: "Yes"
+        addSourceComponentColumn: "No"
+        removeDuplicates: "Yes"
+    BOOK1_BOOK2_UNITE:
+      type: "rewrite-table"
+      sources:
+      - "Unite"
+      parameters:
+        componentName: "BOOK1_BOOK2_UNITE"
+        warehouse: "COMPUTE_WH"
+        database: "VM_DATABASE"
+        schema: "VM_SCHEMA"
+        targetTable: "BOOK1_BOOK2_UNITE"
+        orderBy:
+        - - "ID"
+          - "Ascending"
+design:
+  components:
+    BOOK 1:
+      position:
+        x: 179
+        "y": 263
+      tempMetlId: 2028
+    BOOK2:
+      position:
+        x: 172
+        "y": 364
+      tempMetlId: 2029
+    Except:
+      position:
+        x: 306
+        "y": 307
+      tempMetlId: 2030
+    BOOK_COMBINED_EXCEPT:
+      position:
+        x: 412
+        "y": 302
+      tempMetlId: 2031
+    Copy of BOOK 1:
+      position:
+        x: 592
+        "y": 256
+      tempMetlId: 2032
+    Copy of BOOK2:
+      position:
+        x: 592
+        "y": 368
+      tempMetlId: 2033
+    Intersect:
+      position:
+        x: 694
+        "y": 318
+      tempMetlId: 2034
+    BOOK1_BOOK2_INTERSECT:
+      position:
+        x: 800
+        "y": 320
+      tempMetlId: 2035
+    Copy of BOOK 1 (1):
+      position:
+        x: 976
+        "y": 256
+      tempMetlId: 2036
+    Copy of BOOK2 (1):
+      position:
+        x: 976
+        "y": 368
+      tempMetlId: 2037
+    Unite:
+      position:
+        x: 1093
+        "y": 319
+      tempMetlId: 2038
+    BOOK1_BOOK2_UNITE:
+      position:
+        x: 1201
+        "y": 321
+      tempMetlId: 2039
+  notes:
+    "2027":
+      position:
+        x: 966
+        "y": 134
+      size:
+        height: 58
+        width: 250
+      theme: "green"
+      content: "**Unite Component** Combine all the rows from two or more input flows\
+        \ into a single output flow. The input flows should be very similar for this\
+        \ component"
+    "2026":
+      position:
+        x: 575
+        "y": 139
+      size:
+        height: 44
+        width: 227
+      theme: "green"
+      content: "The **Intersect component** compares two input flows, and then outputs\
+        \ any rows that are in common (identical) in both tables."
+    "2025":
+      position:
+        x: 162
+        "y": 138
+      size:
+        height: 47
+        width: 250
+      theme: "green"
+      content: "The **SQL EXCEPT** component lets users compare two input flows (\
+        \ a primary table and a comparison table ) and then output any rows"

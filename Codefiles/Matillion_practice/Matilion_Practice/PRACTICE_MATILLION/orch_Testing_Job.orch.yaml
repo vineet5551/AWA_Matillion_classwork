@@ -1,0 +1,34 @@
+type: "orchestration"
+version: "1.0"
+pipeline:
+  components:
+    Start 0:
+      type: "start"
+      transitions:
+        unconditional:
+        - "Alter Warehouse 0"
+      skipped: false
+      parameters:
+        componentName: "Start 0"
+    Alter Warehouse 0:
+      type: "alter-warehouse"
+      skipped: false
+      parameters:
+        componentName: "Alter Warehouse 0"
+        warehouse: "COMPUTE_WH"
+        commandType: "Set"
+        properties:
+        - - "WAREHOUSE_SIZE"
+          - "MEDIUM"
+design:
+  components:
+    Start 0:
+      position:
+        x: -688
+        "y": 0
+      tempMetlId: 2021
+    Alter Warehouse 0:
+      position:
+        x: -588
+        "y": 7
+      tempMetlId: 2022
